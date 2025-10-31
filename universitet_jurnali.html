@@ -1,0 +1,532 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universitet Jurnalı 4.0 Ultimate Pro</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      color: #222;
+    }
+    header {
+      background: #0056b3;
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .logout-btn {
+      background: #e63946;
+      border: none;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .logout-btn:hover { background: #d62828; }
+
+    .container {
+      padding: 20px;
+    }
+    .hidden { display: none; }
+
+    /* LOGIN PANELİ */
+    #loginPanel {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #90caf9, #2196f3);
+    }
+    .login-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      width: 340px;
+      text-align: center;
+    }
+    .login-box h2 { margin-bottom: 20px; color: #333; }
+    .login-box input {
+      width: 90%;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    .login-box button {
+      width: 95%;
+      padding: 10px;
+      background: #0056b3;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .login-box button:hover { background: #003d80; }
+
+    /* ƏSAS MENYU */
+    #mainPanel {
+      display: none;
+    }
+    .menu-bar {
+      display: flex;
+      gap: 15px;
+      background: #1976d2;
+      padding: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .menu-bar button {
+      background: #fff;
+      color: #1976d2;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all .2s ease;
+    }
+    .menu-bar button:hover {
+      background: #1976d2;
+      color: #fff;
+    }
+
+    /* PANELLƏRİN GÖRÜNÜŞÜ */
+    .panel {
+      background: white;
+      margin-top: 20px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+    th {
+      background: #e3f2fd;
+    }
+    tr:nth-child(even) { background: #f9f9f9; }
+
+    /* TARİX ƏLAVƏ MODALI */
+    #dateModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      width: 400px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .modal-content h3 { margin-top: 0; }
+    .modal-content select, .modal-content input {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .modal-content button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-save { background: #1976d2; color: white; }
+    .btn-cancel { background: #ccc; }
+
+    /* TOOLTIP */
+    #tooltip {
+      position: absolute;
+      background: #1976d2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: none;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PANEL -->
+  <div id="loginPanel">
+    <div class="login-box">
+      <h2>Universitet Jurnalı</h2>
+      <input type="email" id="email" placeholder="Email daxil edin">
+      <input type="password" id="password" placeholder="Şifrə daxil edin">
+      <button onclick="login()">Daxil ol</button>
+    </div>
+  </div>
+
+  <!-- ƏSAS PANEL -->
+  <div id="mainPanel">
+    <header>
+      <h1 id="teacherNameHeader">Müəllim paneli</h1>
+      <button class="logout-btn" onclick="logout()">Çıxış</button>
+    </header>
+
+    <div class="menu-bar">
+      <button onclick="openPanel('journalsPanel')">📘 Jurnallar</button>
+      <button onclick="openPanel('syllabusPanel')">📖 Sillabuslar</button>
+      <button onclick="openPanel('infoPanel')">👤 Şəxsi Məlumatlar</button>
+    </div>
+
+    <div class="container">
+      <div id="journalsPanel" class="panel hidden"></div>
+      <div id="syllabusPanel" class="panel hidden"></div>
+      <div id="infoPanel" class="panel hidden"></div>
+    </div>
+  </div>
+
+  <!-- TARİX ƏLAVƏ MODAL -->
+  <div id="dateModal">
+    <div class="modal-content">
+      <h3>Yeni tarix əlavə et</h3>
+      <select id="dateMonth">
+        <option>Sentyabr</option>
+        <option>Oktyabr</option>
+        <option>Noyabr</option>
+        <option>Dekabr</option>
+        <option>Yanvar</option>
+      </select>
+      <input type="number" id="dateDay" placeholder="Gün (məs. 15)">
+      <input type="text" id="dateTime" placeholder="Saat (məs. 10:00)">
+      <select id="dateRoom">
+        <option>İçərişəhər</option>
+        <option>A korpusu</option>
+        <option>B korpusu</option>
+      </select>
+      <select id="dateTopic"></select>
+      <select id="dateType"></select>
+      <select id="dateDuration">
+        <option>1 saat</option>
+        <option>2 saat</option>
+      </select>
+      <button class="btn-save" onclick="saveDate()">Yadda saxla</button>
+      <button class="btn-cancel" onclick="closeDateModal()">Bağla</button>
+    </div>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+// ====== LOGIN FUNKSİYASI ======
+function login() {
+  const email = document.getElementById("email").value.trim();
+  const pass = document.getElementById("password").value.trim();
+  if (email === "" || pass === "") {
+    alert("Zəhmət olmasa email və şifrəni daxil edin.");
+    return;
+  }
+  localStorage.setItem("teacherEmail", email);
+  localStorage.setItem("teacherPass", pass);
+  localStorage.setItem("teacherName", email.split("@")[0]);
+  document.getElementById("teacherNameHeader").innerText = email.split("@")[0];
+  document.getElementById("loginPanel").style.display = "none";
+  document.getElementById("mainPanel").style.display = "block";
+  openPanel("journalsPanel");
+}
+
+// ====== ÇIXIŞ FUNKSİYASI ======
+function logout() {
+  document.getElementById("mainPanel").style.display = "none";
+  document.getElementById("loginPanel").style.display = "flex";
+}
+
+// ====== PANEL KEÇİDİ ======
+function openPanel(id) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  if (id === "journalsPanel") loadJournals();
+  if (id === "syllabusPanel") loadSyllabuses();
+  if (id === "infoPanel") loadTeacherInfo();
+}
+
+// ====== MÜƏLLİM MƏLUMATLARI PANELİ ======
+function loadTeacherInfo() {
+  const infoPanel = document.getElementById("infoPanel");
+  const name = localStorage.getItem("teacherName") || "Müəllim";
+  const totalHours = JSON.parse(localStorage.getItem("journals") || "[]")
+    .reduce((sum, j) => sum + Number(j.syllabusHours || 0), 0);
+  infoPanel.innerHTML = `
+    <h2>👤 Şəxsi Məlumatlar</h2>
+    <p><b>Ad Soyad:</b> ${name}</p>
+    <p><b>Cəmi dərs yükü:</b> ${totalHours} saat</p>
+  `;
+}
+
+// ====== JURNALLARIN SİYAHISI ======
+function loadJournals() {
+  const panel = document.getElementById("journalsPanel");
+  let journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  panel.innerHTML = `
+    <h2>📘 Jurnallar</h2>
+    <button onclick="createJournal()">Yeni jurnal yarat</button>
+    <table>
+      <tr><th>Fənn</th><th>Qrup</th><th>Semestr</th><th>Növlər</th><th>Əməliyyat</th></tr>
+      ${journals.map((j,i)=>`
+        <tr>
+          <td>${j.subject}</td>
+          <td>${j.group}</td>
+          <td>${j.semester}</td>
+          <td>${j.types.join(", ")}</td>
+          <td><button onclick="openJournal(${i})">Aç</button></td>
+        </tr>`).join("")}
+    </table>
+  `;
+}
+
+// ====== YENİ JURNAL YARAT ======
+function createJournal() {
+  const subject = prompt("Fənnin adı:");
+  const group = prompt("Qrup:");
+  const syllabusHours = prompt("Sillabus üzrə keçirilməli dərs saatı:");
+  const semester = prompt("Semestr (Payız/Yaz):");
+  const typesInput = prompt("Dərs növləri (vergüllə: Mühazirə,Seminar,Laboratoriya,Praktiki)");
+  const types = typesInput ? typesInput.split(",").map(t=>t.trim()) : [];
+
+  if (!subject || !group || types.length < 2) {
+    alert("Zəhmət olmasa bütün məlumatları düzgün daxil edin (ən azı 2 növ seçilməlidir).");
+    return;
+  }
+
+  let journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  journals.push({
+    subject, group, syllabusHours, semester, types,
+    students: [], dates: [], syllabus: []
+  });
+  localStorage.setItem("journals", JSON.stringify(journals));
+  alert("Yeni jurnal yaradıldı.");
+  loadJournals();
+}
+
+// ====== JURNAL AÇ ======
+function openJournal(index) {
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[index];
+  alert(`📘 ${j.subject} (${j.group}) jurnalı açıldı.\nSillabusdan mövzu seçimi, tarix əlavə, qiymətləndirmə 3-cü hissədə aktiv olacaq.`);
+}
+
+// ====== SİLLABUS SİSTEMİ ======
+function loadSyllabuses() {
+  const panel = document.getElementById("syllabusPanel");
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  let html = `<h2>📖 Sillabuslar</h2><button onclick="createSyllabus()">Yeni sillabus yarat</button>`;
+  html += `<table><tr><th>Fənn</th><th>Qrup</th><th>Mövzuların sayı</th><th>Əməliyyat</th></tr>`;
+  html += journals.map((j,i)=>`
+    <tr>
+      <td>${j.subject}</td>
+      <td>${j.group}</td>
+      <td>${(j.syllabus||[]).length}</td>
+      <td><button onclick="openSyllabus(${i})">Aç</button></td>
+    </tr>`).join("");
+  html += `</table>`;
+  panel.innerHTML = html;
+}
+
+function createSyllabus() {
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  if (journals.length === 0) { alert("Əvvəlcə jurnal yaradın."); return; }
+
+  let list = journals.map((j,i)=>`${i+1}. ${j.subject} (${j.group})`).join("\n");
+  const choice = prompt(`Sillabus əlavə etmək istədiyiniz jurnal nömrəsini seçin:\n${list}`);
+  const index = Number(choice)-1;
+  if (index<0 || index>=journals.length) return;
+
+  const j = journals[index];
+  const topic = prompt("Mövzunun adı:");
+  const type = prompt("Dərsin növü:");
+  const hour = prompt("Saat (1 və ya 2):");
+
+  j.syllabus.push({topic,type,hour});
+  localStorage.setItem("journals", JSON.stringify(journals));
+  alert("Mövzu sillabusa əlavə edildi.");
+  loadSyllabuses();
+}
+
+function openSyllabus(index) {
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[index];
+  const panel = document.getElementById("syllabusPanel");
+  panel.innerHTML = `
+    <h2>${j.subject} (${j.group}) sillabusu</h2>
+    <button onclick="loadSyllabuses()">← Geri</button>
+    <table>
+      <tr><th>№</th><th>Mövzu</th><th>Növ</th><th>Saat</th></tr>
+      ${j.syllabus.map((s,i)=>`
+        <tr><td>${i+1}</td><td>${s.topic}</td><td>${s.type}</td><td>${s.hour}</td></tr>
+      `).join("")}
+    </table>
+  `;
+}
+// ====== TARİX ƏLAVƏ PANELİNİ AÇ ======
+let currentJournalIndex = null;
+
+function addDate(index) {
+  currentJournalIndex = index;
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[index];
+  const topicSelect = document.getElementById("dateTopic");
+  const typeSelect = document.getElementById("dateType");
+  topicSelect.innerHTML = j.syllabus.map(s => `<option>${s.topic}</option>`).join("");
+  typeSelect.innerHTML = j.types.map(t => `<option>${t}</option>`).join("");
+  document.getElementById("dateModal").style.display = "flex";
+}
+
+// ====== TARİXİ YADDA SAXLA ======
+function saveDate() {
+  const month = document.getElementById("dateMonth").value;
+  const day = document.getElementById("dateDay").value;
+  const time = document.getElementById("dateTime").value;
+  const room = document.getElementById("dateRoom").value;
+  const topic = document.getElementById("dateTopic").value;
+  const type = document.getElementById("dateType").value;
+  const duration = document.getElementById("dateDuration").value;
+  if (!day || !time) { alert("Zəhmət olmasa tarixi və saatı qeyd edin."); return; }
+
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[currentJournalIndex];
+  if (!j.dates) j.dates = [];
+  const id = `${month}_${day}`;
+  j.dates.push({id, month, day, topic, type, duration, room, time});
+  localStorage.setItem("journals", JSON.stringify(journals));
+  alert("Tarix əlavə olundu.");
+  closeDateModal();
+}
+
+function closeDateModal() {
+  document.getElementById("dateModal").style.display = "none";
+}
+
+// ====== TOOLTIP FUNKSİYASI ======
+document.addEventListener("mousemove", e => {
+  const tooltip = document.getElementById("tooltip");
+  if (tooltip.style.display === "block") {
+    tooltip.style.left = (e.pageX + 15) + "px";
+    tooltip.style.top = (e.pageY + 15) + "px";
+  }
+});
+function showTooltip(e, text) {
+  const t = document.getElementById("tooltip");
+  t.innerHTML = text;
+  t.style.display = "block";
+}
+function hideTooltip() {
+  document.getElementById("tooltip").style.display = "none";
+}
+
+// ====== QİYMƏTLƏNDİRMƏ MEXANİZMİ ======
+function editGrade(index, studentIndex, dateId) {
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[index];
+  const d = j.dates.find(dt => dt.id === dateId);
+  let options = d.type === "Mühazirə" ? ["-", "ie", "qb"] : ["-", "ie", "qb", "0","1","2","3","4","5","6","7","8","9","10"];
+  const val = prompt(`Qiyməti seçin (${options.join(", ")}):`);
+  if (!options.includes(val)) return;
+  if (!j.students[studentIndex].grades) j.students[studentIndex].grades = {};
+  j.students[studentIndex].grades[dateId] = val;
+  localStorage.setItem("journals", JSON.stringify(journals));
+  alert("Qiymət yadda saxlanıldı.");
+}
+
+// ====== QAYIB SAYI HESABLA ======
+function countAbsences(student) {
+  let qbCount = 0;
+  for (let key in (student.grades||{})) {
+    if (student.grades[key] === "qb") qbCount++;
+  }
+  return qbCount;
+}
+
+// ====== JURNALDA CƏDVƏL QUR ======
+function openJournal(index) {
+  const journals = JSON.parse(localStorage.getItem("journals") || "[]");
+  const j = journals[index];
+  const panel = document.getElementById("journalsPanel");
+
+  const months = ["Sentyabr","Oktyabr","Noyabr","Dekabr","Yanvar"];
+  const monthDates = {};
+  months.forEach(m => monthDates[m] = j.dates.filter(d => d.month === m));
+
+  // CƏDVƏL BAŞLIĞI
+  let header = `
+    <h2>${j.subject} (${j.group})</h2>
+    <button onclick="loadJournals()">← Geri</button>
+    <button onclick="addDate(${index})">+ Tarix əlavə et</button>
+    <table>
+      <tr>
+        <th>№</th>
+        <th>Ad, Soyad, Ata adı</th>`;
+  months.forEach(m => {
+    if (monthDates[m].length === 0) {
+      header += `<th>${m}<br><small>ÖNCƏ TARİXLƏRİ QEYD EDİN</small></th>`;
+    } else {
+      monthDates[m].forEach(d => {
+        header += `<th onmouseenter="showTooltip(event,'<b>${d.topic}</b><br>${d.type}<br>${d.duration}<br>${d.room}<br>${d.time}')" onmouseleave="hideTooltip()">
+        ${m}<br>${d.day}<br><small>${d.time}</small></th>`;
+      });
+    }
+  });
+  header += `<th>K1</th><th>K2</th><th>K3</th><th>S/L</th><th>PART</th><th>WR</th><th>R</th><th>L</th><th>W</th><th>S</th><th>Qayıb</th><th>İmtahan</th><th>Təkrar</th></tr>`;
+
+  // TƏLƏBƏLƏR
+  if (!j.students || j.students.length === 0) {
+    const add = confirm("Bu jurnalda tələbə yoxdur. Yeni tələbə əlavə etmək istəyirsən?");
+    if (add) {
+      const name = prompt("Tələbənin Ad Soyad Ata adı:");
+      j.students.push({name, grades:{}});
+      localStorage.setItem("journals", JSON.stringify(journals));
+    }
+  }
+
+  let rows = "";
+  j.students.forEach((s, si) => {
+    rows += `<tr><td>${si+1}</td><td>${s.name}</td>`;
+    months.forEach(m => {
+      if (monthDates[m].length === 0) {
+        rows += `<td>-</td>`;
+      } else {
+        monthDates[m].forEach(d => {
+          const val = (s.grades && s.grades[d.id]) || "-";
+          rows += `<td onclick="editGrade(${index},${si},'${d.id}')">${val}</td>`;
+        });
+      }
+    });
+    const qb = countAbsences(s);
+    rows += `<td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td contenteditable>0</td><td>${qb}</td><td contenteditable>0</td><td contenteditable>0</td></tr>`;
+  });
+
+  panel.innerHTML = header + rows + "</table>";
+}
